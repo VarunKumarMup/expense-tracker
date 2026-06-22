@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: expense-tracker
+
+  # --- Database connection (local PostgreSQL) ---
+  datasource:
+    url: jdbc:postgresql://localhost:5432/expense_tracker
+    username: postgres
+    password: postgres          # <-- set this to the password you choose when installing PostgreSQL
+    driver-class-name: org.postgresql.Driver
+
+  # --- JPA / Hibernate (turns Java entities into database tables) ---
+  jpa:
+    hibernate:
+      ddl-auto: update          # auto-create/update tables from your entities (great for learning; not for production)
+    show-sql: true              # print the SQL Hibernate runs, so you can see what's happening
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+server:
+  port: 8080
