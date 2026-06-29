@@ -21,3 +21,11 @@ spring:
 
 server:
   port: 8080
+
+# --- App-specific settings ---
+app:
+  jwt:
+    # Secret key used to sign tokens. Must be long (256+ bits) for HS256.
+    # In a real app this would come from an environment variable, never committed.
+    secret: change-me-this-is-a-demo-secret-key-please-use-env-var-in-prod-0123456789
+    expiration-ms: 86400000   # token lifetime: 24 hours (24 * 60 * 60 * 1000)
