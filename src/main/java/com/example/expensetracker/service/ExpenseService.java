@@ -3,8 +3,13 @@ package com.example.expensetracker.service;
 import com.example.expensetracker.dto.CreateExpenseRequest;
 import com.example.expensetracker.dto.ExpenseResponse;
 import com.example.expensetracker.entity.Expense;
+import com.example.expensetracker.entity.User;
 import com.example.expensetracker.repository.ExpenseRepository;
+import com.example.expensetracker.repository.UserRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -20,27 +25,40 @@ import java.util.List;
 public class ExpenseService {
 
     private final ExpenseRepository expenseRepository;
+    private final UserRepository userRepository;
 
-    public ExpenseService(ExpenseRepository expenseRepository) {
+    public ExpenseService(ExpenseRepository expenseRepository, UserRepository userRepository) {
         this.expenseRepository = expenseRepository;
+        this.userRepository = userRepository;
     }
 
-    /** Turn an incoming request into a saved expense, and return the saved result. */
+    /** Turn an incoming request into a saved expense OWNED BY the logged-in user. */
     public ExpenseResponse createExpense(CreateExpenseRequest request) {
         Expense expense = new Expense();
         expense.setDescription(request.description());
         expense.setAmount(request.amount());
         expense.setCategory(request.category());
+        expense.setOwner(currentUser());                 // stamp it with whoever is logged in
 
         Expense saved = expenseRepository.save(expense); // INSERT happens here; saved now has an id + createdAt
         return ExpenseResponse.from(saved);
     }
 
-    /** List every expense. (On Day 4, this becomes "list the CURRENT user's expenses".) */
+    /** List only the CURRENT user's expenses — not everyone's. */
     public List<ExpenseResponse> listExpenses() {
-        return expenseRepository.findAll()
+        return expenseRepository.findByOwner(currentUser())
                 .stream()
                 .map(ExpenseResponse::from)
                 .toList();
+    }
+
+    /**
+     * Look up the User behind the current request. The JWT filter already put the
+     * logged-in user's email into the SecurityContext; we use it to load the full User.
+     */
+    private User currentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not authenticated"));
     }
 }

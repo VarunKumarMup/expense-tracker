@@ -18,7 +18,8 @@ public record ExpenseResponse(
         String description,
         BigDecimal amount,
         String category,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        String ownerEmail
 ) {
     public static ExpenseResponse from(Expense expense) {
         return new ExpenseResponse(
@@ -26,7 +27,8 @@ public record ExpenseResponse(
                 expense.getDescription(),
                 expense.getAmount(),
                 expense.getCategory(),
-                expense.getCreatedAt()
+                expense.getCreatedAt(),
+                expense.getOwner().getEmail()
         );
     }
 }

@@ -5,6 +5,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,8 +21,7 @@ import java.time.LocalDateTime;
  * thanks to @Entity, Spring/Hibernate turns this class into a database table
  * named "expenses", and each saved Expense becomes one row in that table.
  *
- * (We'll add an owner (which user submitted it) on Day 4, and a status
- *  PENDING/APPROVED/REJECTED for the approval workflow on Day 5.)
+ * (Status PENDING/APPROVED/REJECTED for the approval workflow comes on Day 5.)
  */
 @Entity                       // "This class maps to a database table."
 @Table(name = "expenses")     // The table will be called "expenses".
@@ -45,4 +46,12 @@ public class Expense {
     @CreationTimestamp                                       // Hibernate fills this in automatically on insert.
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    /**
+     * Which user submitted this expense. @ManyToOne = "many expenses belong to one user."
+     * This creates an owner_id column that is a foreign key into the users table.
+     */
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private User owner;
 }
