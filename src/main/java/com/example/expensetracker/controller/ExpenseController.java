@@ -5,7 +5,9 @@ import com.example.expensetracker.dto.ExpenseResponse;
 import com.example.expensetracker.service.ExpenseService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,9 +46,33 @@ public class ExpenseController {
         return expenseService.createExpense(request);
     }
 
-    /** GET /api/expenses — list all expenses. */
+    /** GET /api/expenses — list the logged-in user's own expenses. */
     @GetMapping
     public List<ExpenseResponse> list() {
         return expenseService.listExpenses();
+    }
+
+    /**
+     * GET /api/expenses/pending — MANAGER ONLY: every expense awaiting a decision.
+     * @PreAuthorize runs before the method; a non-manager token gets 403.
+     */
+    @GetMapping("/pending")
+    @PreAuthorize("hasRole('MANAGER')")
+    public List<ExpenseResponse> pending() {
+        return expenseService.listPending();
+    }
+
+    /** POST /api/expenses/{id}/approve — MANAGER ONLY. */
+    @PostMapping("/{id}/approve")
+    @PreAuthorize("hasRole('MANAGER')")
+    public ExpenseResponse approve(@PathVariable Long id) {
+        return expenseService.decide(id, true);
+    }
+
+    /** POST /api/expenses/{id}/reject — MANAGER ONLY. */
+    @PostMapping("/{id}/reject")
+    @PreAuthorize("hasRole('MANAGER')")
+    public ExpenseResponse reject(@PathVariable Long id) {
+        return expenseService.decide(id, false);
     }
 }

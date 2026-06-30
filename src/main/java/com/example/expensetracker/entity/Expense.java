@@ -2,6 +2,8 @@ package com.example.expensetracker.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -11,6 +13,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.math.BigDecimal;
@@ -46,6 +49,16 @@ public class Expense {
     @CreationTimestamp                                       // Hibernate fills this in automatically on insert.
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    /**
+     * Where this expense is in its life cycle. @ColumnDefault('PENDING') puts a
+     * DEFAULT on the database column, so this column can be added to a table that
+     * already has rows (they get backfilled to PENDING) without any manual cleanup.
+     */
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'PENDING'")
+    @Column(nullable = false)
+    private ExpenseStatus status;
 
     /**
      * Which user submitted this expense. @ManyToOne = "many expenses belong to one user."

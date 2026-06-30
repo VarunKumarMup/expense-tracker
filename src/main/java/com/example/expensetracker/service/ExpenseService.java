@@ -3,6 +3,7 @@ package com.example.expensetracker.service;
 import com.example.expensetracker.dto.CreateExpenseRequest;
 import com.example.expensetracker.dto.ExpenseResponse;
 import com.example.expensetracker.entity.Expense;
+import com.example.expensetracker.entity.ExpenseStatus;
 import com.example.expensetracker.entity.User;
 import com.example.expensetracker.repository.ExpenseRepository;
 import com.example.expensetracker.repository.UserRepository;
@@ -39,6 +40,7 @@ public class ExpenseService {
         expense.setAmount(request.amount());
         expense.setCategory(request.category());
         expense.setOwner(currentUser());                 // stamp it with whoever is logged in
+        expense.setStatus(ExpenseStatus.PENDING);        // every new expense starts PENDING
 
         Expense saved = expenseRepository.save(expense); // INSERT happens here; saved now has an id + createdAt
         return ExpenseResponse.from(saved);
@@ -50,6 +52,41 @@ public class ExpenseService {
                 .stream()
                 .map(ExpenseResponse::from)
                 .toList();
+    }
+
+    /** Manager view: every expense still waiting for a decision. */
+    public List<ExpenseResponse> listPending() {
+        return expenseRepository.findByStatus(ExpenseStatus.PENDING)
+                .stream()
+                .map(ExpenseResponse::from)
+                .toList();
+    }
+
+    /**
+     * A manager approves (approve=true) or rejects (approve=false) one expense.
+     * Enforces the business rules:
+     *   - the expense must exist
+     *   - you may NOT decide your own expense
+     *   - it must still be PENDING (can't re-decide a settled one)
+     * (That only a MANAGER can call this is enforced at the controller with @PreAuthorize.)
+     */
+    public ExpenseResponse decide(Long expenseId, boolean approve) {
+        User manager = currentUser();
+
+        Expense expense = expenseRepository.findById(expenseId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Expense not found"));
+
+        if (expense.getOwner().getId().equals(manager.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot decide your own expense");
+        }
+
+        if (expense.getStatus() != ExpenseStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Expense is already " + expense.getStatus());
+        }
+
+        expense.setStatus(approve ? ExpenseStatus.APPROVED : ExpenseStatus.REJECTED);
+        return ExpenseResponse.from(expenseRepository.save(expense));
     }
 
     /**

@@ -18,6 +18,7 @@ public record ExpenseResponse(
         String description,
         BigDecimal amount,
         String category,
+        String status,
         LocalDateTime createdAt,
         String ownerEmail
 ) {
@@ -27,6 +28,7 @@ public record ExpenseResponse(
                 expense.getDescription(),
                 expense.getAmount(),
                 expense.getCategory(),
+                expense.getStatus().name(),
                 expense.getCreatedAt(),
                 expense.getOwner().getEmail()
         );
