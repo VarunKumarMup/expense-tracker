@@ -87,6 +87,22 @@ class ExpenseServiceTest {
     }
 
     @Test
+    void managerRejectingSomeoneElsesPendingExpense_marksItRejected() {
+        // ARRANGE: a PENDING expense owned by Bob (not the manager).
+        User bob = user(2L, "bob@corp.com", Role.EMPLOYEE);
+        Expense expense = pendingExpense(4L, bob);
+        when(expenseRepository.findById(4L)).thenReturn(Optional.of(expense));
+        when(expenseRepository.save(any(Expense.class))).thenAnswer(call -> call.getArgument(0));
+
+        // ACT: the manager REJECTS it (second argument false = reject).
+        ExpenseResponse result = expenseService.decide(4L, false);
+
+        // ASSERT: it is now REJECTED.
+        assertThat(result.status()).isEqualTo("REJECTED");
+        assertThat(expense.getStatus()).isEqualTo(ExpenseStatus.REJECTED);
+    }
+
+    @Test
     void decidingYourOwnExpense_isForbidden() {
         // ARRANGE: a PENDING expense owned by the manager herself.
         Expense ownExpense = pendingExpense(5L, manager);
