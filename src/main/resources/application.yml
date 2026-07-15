@@ -3,10 +3,13 @@ spring:
     name: expense-tracker
 
   # --- Database connection (local PostgreSQL) ---
+  # Each value reads an environment variable, falling back to a local-dev default
+  # after the ':'. So it "just works" locally, but in production you set real
+  # env vars (DB_PASSWORD, etc.) and nothing secret lives in this committed file.
   datasource:
-    url: jdbc:postgresql://localhost:5432/expense_tracker
-    username: postgres
-    password: postgres          # <-- set this to the password you choose when installing PostgreSQL
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/expense_tracker}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
 
   # --- JPA / Hibernate (turns Java entities into database tables) ---
@@ -25,7 +28,8 @@ server:
 # --- App-specific settings ---
 app:
   jwt:
-    # Secret key used to sign tokens. Must be long (256+ bits) for HS256.
-    # In a real app this would come from an environment variable, never committed.
-    secret: change-me-this-is-a-demo-secret-key-please-use-env-var-in-prod-0123456789
-    expiration-ms: 86400000   # token lifetime: 24 hours (24 * 60 * 60 * 1000)
+    # Signing secret for JWTs. Read from the JWT_SECRET env var in real deployments;
+    # the value after ':' is only a local-dev default so nothing secret is committed.
+    # Must be long (256+ bits) for HS512.
+    secret: ${JWT_SECRET:local-dev-only-secret-change-me-in-production-0123456789-abcdefghij}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}   # token lifetime: 24 hours
