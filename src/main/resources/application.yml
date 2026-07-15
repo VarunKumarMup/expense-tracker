@@ -23,7 +23,9 @@ spring:
     open-in-view: false
 
 server:
-  port: 8080
+  # Use the port the hosting platform provides (via the PORT env var), or 8080 locally.
+  # Cloud hosts assign the port at runtime, so this must not be hard-coded for deployment.
+  port: ${PORT:8080}
 
 # --- App-specific settings ---
 app:
