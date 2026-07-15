@@ -54,6 +54,13 @@
 			<optional>true</optional>
 		</dependency>
 
+		<!-- springdoc: generates interactive API docs (Swagger UI) from our controllers -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.0.3</version>
+		</dependency>
+
 		<!-- Spring Security: locks down the API and handles passwords/login -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

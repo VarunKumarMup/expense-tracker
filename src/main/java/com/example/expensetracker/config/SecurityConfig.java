@@ -40,6 +40,9 @@ public class SecurityConfig {
                 // Who can reach what:
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/api/health").permitAll() // public
+                        // The API docs pages (Swagger UI) are public too — they only *describe* the
+                        // API; calling the real endpoints from them still requires a token.
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())                              // everything else needs a token
                 // Clean JSON instead of Spring's default blank 403 page:
                 .exceptionHandling(ex -> ex

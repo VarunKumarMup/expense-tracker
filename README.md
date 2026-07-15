@@ -15,6 +15,7 @@ This is a portfolio project built to demonstrate a realistic, well-layered Sprin
 - 🛡️ **Business rules with teeth** — only managers can decide; **you can't approve your own expense**; a settled expense can't be re-decided.
 - 🧪 **Unit-tested** business logic (JUnit 5 + Mockito).
 - 📦 **Clean layered architecture** — controller → service → repository.
+- 📖 **Interactive API docs** — Swagger UI (springdoc) at `/swagger-ui.html`, with JWT auth built into the "Authorize" button.
 
 ---
 
@@ -26,6 +27,7 @@ This is a portfolio project built to demonstrate a realistic, well-layered Sprin
 | Framework | Spring Boot 4 (Web MVC, Data JPA, Security, Validation) |
 | Database | PostgreSQL |
 | Auth | Spring Security + JWT (jjwt), BCrypt password hashing |
+| API docs | springdoc-openapi (Swagger UI) |
 | Build | Maven (wrapper included) |
 | Testing | JUnit 5, Mockito, AssertJ |
 | Boilerplate reduction | Lombok |
@@ -93,6 +95,18 @@ The API starts on **http://localhost:8080**. Verify it's up:
 ```bash
 curl http://localhost:8080/api/health      # -> OK
 ```
+
+---
+
+## Interactive API docs (Swagger UI)
+
+With the app running, open **http://localhost:8080/swagger-ui.html** for interactive documentation of every endpoint — you can try them straight from the browser:
+
+1. Call `POST /api/auth/register` or `POST /api/auth/login` and copy the `token` from the response.
+2. Click the **Authorize** 🔓 button (top right), paste the token, and confirm.
+3. Every protected endpoint now works from the UI — no curl or Postman needed.
+
+The raw OpenAPI 3.1 spec is served at `/v3/api-docs` (useful for generating clients or importing into Postman).
 
 ---
 
@@ -178,7 +192,6 @@ Business rules are covered by fast unit tests (no database or web server require
 - Refresh tokens and token revocation
 - A Docker Compose setup for one-command Postgres + app
 - Integration tests with Testcontainers
-- OpenAPI/Swagger documentation
 
 ---
 
