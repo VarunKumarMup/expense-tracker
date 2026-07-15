@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Private learning docs - never push
+PROJECT_GUIDE.md
