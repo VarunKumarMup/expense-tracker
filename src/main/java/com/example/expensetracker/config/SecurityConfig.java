@@ -43,6 +43,10 @@ public class SecurityConfig {
                         // The API docs pages (Swagger UI) are public too — they only *describe* the
                         // API; calling the real endpoints from them still requires a token.
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        // The web frontend (static files from src/main/resources/static). Anyone
+                        // may LOAD the page — but the data it shows still comes from the
+                        // protected /api/** endpoints, so you see nothing until you log in.
+                        .requestMatchers("/", "/index.html", "/css/**", "/js/**", "/favicon.ico").permitAll()
                         .anyRequest().authenticated())                              // everything else needs a token
                 // Clean JSON instead of Spring's default blank 403 page:
                 .exceptionHandling(ex -> ex

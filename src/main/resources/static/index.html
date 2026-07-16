@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header>
+    <h1>💸 Expense Tracker</h1>
+    <!-- Only visible when logged in (JS toggles the "hidden" class) -->
+    <div id="user-box" class="hidden">
+        <span id="user-label"></span>
+        <button id="logout-btn" class="btn-secondary">Log out</button>
+    </div>
+</header>
+
+<main>
+
+    <!-- ============ AUTH SCREEN (shown when logged out) ============ -->
+    <section id="auth-screen" class="card narrow">
+        <!-- Tabs switch between the two forms -->
+        <div class="tabs">
+            <button id="tab-login" class="tab active">Log in</button>
+            <button id="tab-register" class="tab">Register</button>
+        </div>
+
+        <form id="login-form">
+            <label>Email
+                <input type="email" id="login-email" required autocomplete="username">
+            </label>
+            <label>Password
+                <input type="password" id="login-password" required autocomplete="current-password">
+            </label>
+            <button type="submit" class="btn-primary">Log in</button>
+        </form>
+
+        <form id="register-form" class="hidden">
+            <label>Email
+                <input type="email" id="register-email" required autocomplete="username">
+            </label>
+            <label>Password (min 6 characters)
+                <input type="password" id="register-password" required minlength="6" autocomplete="new-password">
+            </label>
+            <label>Role
+                <select id="register-role">
+                    <option value="EMPLOYEE">Employee — submits expenses</option>
+                    <option value="MANAGER">Manager — approves/rejects</option>
+                </select>
+            </label>
+            <button type="submit" class="btn-primary">Create account</button>
+        </form>
+
+        <p id="auth-error" class="error hidden"></p>
+    </section>
+
+    <!-- ============ DASHBOARD (shown when logged in) ============ -->
+    <section id="dashboard" class="hidden">
+
+        <!-- Submit a new expense -->
+        <div class="card">
+            <h2>Submit an expense</h2>
+            <form id="expense-form" class="row-form">
+                <input type="text" id="expense-description" placeholder="Description (e.g. Taxi to airport)" required>
+                <input type="number" id="expense-amount" placeholder="Amount" min="0.01" step="0.01" required>
+                <input type="text" id="expense-category" placeholder="Category (e.g. Travel)" required>
+                <button type="submit" class="btn-primary">Submit</button>
+            </form>
+            <p id="expense-error" class="error hidden"></p>
+        </div>
+
+        <!-- The logged-in user's own expenses -->
+        <div class="card">
+            <h2>My expenses</h2>
+            <div id="my-expenses"></div>
+        </div>
+
+        <!-- Manager-only: pending queue with approve/reject (JS shows this for MANAGER role) -->
+        <div id="manager-panel" class="card hidden">
+            <h2>Pending approvals <span class="badge-role">manager</span></h2>
+            <div id="pending-expenses"></div>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

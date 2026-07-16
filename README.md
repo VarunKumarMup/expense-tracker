@@ -16,6 +16,7 @@ This is a portfolio project built to demonstrate a realistic, well-layered Sprin
 - 🧪 **Unit-tested** business logic (JUnit 5 + Mockito).
 - 📦 **Clean layered architecture** — controller → service → repository.
 - 📖 **Interactive API docs** — Swagger UI (springdoc) at `/swagger-ui.html`, with JWT auth built into the "Authorize" button.
+- 🖥️ **Built-in web frontend** — a zero-dependency HTML/CSS/JS app served by Spring Boot itself at `/`: register, log in, submit expenses, and (as a manager) approve/reject from the browser.
 
 ---
 
@@ -28,6 +29,7 @@ This is a portfolio project built to demonstrate a realistic, well-layered Sprin
 | Database | PostgreSQL |
 | Auth | Spring Security + JWT (jjwt), BCrypt password hashing |
 | API docs | springdoc-openapi (Swagger UI) |
+| Frontend | Vanilla HTML/CSS/JS served from Spring Boot's `static/` folder |
 | Build | Maven (wrapper included) |
 | Testing | JUnit 5, Mockito, AssertJ |
 | Boilerplate reduction | Lombok |
@@ -95,6 +97,18 @@ The API starts on **http://localhost:8080**. Verify it's up:
 ```bash
 curl http://localhost:8080/api/health      # -> OK
 ```
+
+---
+
+## Web frontend
+
+With the app running, open **http://localhost:8080/** for a small built-in web UI — no separate frontend server, no build step, no framework. Spring Boot serves plain HTML/CSS/JS straight from `src/main/resources/static/`.
+
+- **Register / log in** — the returned JWT is kept in `localStorage`, so a page refresh keeps you signed in.
+- **Employees** submit expenses and watch their status change.
+- **Managers** additionally get a pending-approvals queue with Approve/Reject buttons — including friendly error messages when a business rule blocks the action (e.g. deciding your own expense).
+
+Because the frontend is served by the same app that hosts the API, there's no CORS configuration and deploying the backend deploys the UI with it.
 
 ---
 
