@@ -1,0 +1,53 @@
+name: CI
+
+# Build the app and run the tests on every push and pull request to main.
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    # Our smoke test (@SpringBootTest) boots the whole application, which needs a
+    # real PostgreSQL. GitHub spins this throwaway database up alongside the job.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: expense_tracker
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        # Don't start the build until Postgres is actually accepting connections.
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin) + cache Maven downloads
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build and run tests
+        run: |
+          chmod +x mvnw          # the wrapper needs the execute bit on Linux
+          ./mvnw -B clean verify  # -B = quiet "batch" mode; verify runs the tests
+        env:
+          # Point the app at the throwaway Postgres service above.
+          DB_URL: jdbc:postgresql://localhost:5432/expense_tracker
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          # A CI-only signing secret (long enough for HS512); never a real one.
+          JWT_SECRET: ci-secret-0123456789-0123456789-0123456789-0123456789-0123456789-abcd

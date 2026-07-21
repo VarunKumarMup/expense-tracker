@@ -1,5 +1,7 @@
 # Expense Tracker API
 
+[![CI](https://github.com/VarunKumarMup/expense-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/VarunKumarMup/expense-tracker/actions/workflows/ci.yml)
+
 A backend REST API for submitting and approving employee expenses, built with **Java 17 + Spring Boot 4**. Employees submit expenses; managers approve or reject them — with JWT authentication, role-based access, and business rules enforced at the service layer.
 
 This is a portfolio project built to demonstrate a realistic, well-layered Spring Boot backend: authentication, authorization, persistence, validation, and tests.

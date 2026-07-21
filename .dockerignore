@@ -1,0 +1,11 @@
+# Keep the Docker build context small and free of local/secret files.
+target/
+.git/
+.gitignore
+.github/
+.idea/
+*.iml
+*.log
+HELP.md
+# Private learning notes — never bake into an image.
+PROJECT_GUIDE.md
