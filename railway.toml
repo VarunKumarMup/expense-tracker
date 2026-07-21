@@ -1,0 +1,21 @@
+# Railway "config as code" — Railway reads this on every deploy from GitHub.
+# Docs: https://docs.railway.com/reference/config-as-code
+#
+# We keep this deliberately minimal: Railway's Nixpacks builder already
+# auto-detects a Maven + Spring Boot project, installs a JDK, builds the
+# runnable "fat" jar, and starts it. We only add the safety niceties below.
+
+[build]
+builder = "NIXPACKS"
+
+[deploy]
+# After starting the app, Railway polls this URL and won't route real
+# traffic to it until it returns HTTP 200 — so a broken boot fails the
+# deploy loudly instead of quietly serving errors. /api/health is public
+# (no token required), so it's the perfect probe.
+healthcheckPath = "/api/health"
+healthcheckTimeout = 120
+
+# If the app crashes, restart it a few times before marking the deploy failed.
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

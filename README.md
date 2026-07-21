@@ -189,6 +189,18 @@ Business rules are covered by fast unit tests (no database or web server require
 
 ---
 
+## Deployment
+
+The whole app is a single self-contained jar — API, Swagger UI, **and** the web frontend — so it deploys to any buildpack or container host with no separate frontend to ship. A `railway.toml` is included for a one-click [Railway](https://railway.com) deploy:
+
+- **Nixpacks** auto-detects the Maven/Spring Boot project and builds the fat jar — no Dockerfile required.
+- The host's `PORT` is read at runtime (`server.port: ${PORT:8080}`), and `/api/health` is used as the deploy **health check** so a broken boot fails the deploy instead of serving errors.
+- The database connection and JWT secret come entirely from environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`) — nothing sensitive is committed.
+
+To go live on Railway: create a project from this GitHub repo, add a PostgreSQL database, set those four variables on the app service (point `DB_URL` at the provisioned database), and generate a domain. `https://<your-app>/api/health` returns `OK` and `https://<your-app>/` serves the web UI.
+
+---
+
 ## Design decisions
 
 - **DTOs, not entities, at the boundary** — requests/responses use dedicated record types (`CreateExpenseRequest`, `ExpenseResponse`) so the database model never leaks to clients.
